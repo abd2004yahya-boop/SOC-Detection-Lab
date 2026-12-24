@@ -1,12 +1,12 @@
 # SOC Detection Lab
 
-A hands-on Security Operations Center (SOC) detection and network monitoring lab built to explore security monitoring, network traffic analysis, and alert investigation.
+A hands-on Security Operations Center (SOC) detection and network monitoring lab built to explore security monitoring, network traffic analysis, and security alert investigation.
 
 ## Project Overview
 
 This project demonstrates a simulated SOC environment using Suricata IDS, EveBox, Wireshark, and OWASP Juice Shop.
 
-The lab focuses on generating network traffic, monitoring HTTP communications, identifying suspicious activity patterns, and investigating security alerts.
+The lab focuses on generating network traffic, monitoring HTTP communications, detecting suspicious activity patterns, and investigating security alerts.
 
 > **Disclaimer:** This is an isolated educational lab. Detection alerts indicate suspicious patterns and do not confirm successful exploitation or compromise.
 
@@ -34,7 +34,9 @@ The lab focuses on generating network traffic, monitoring HTTP communications, i
 
 ## Detection Use Cases
 
-Custom Suricata rules were created to identify suspicious web activity patterns, including:
+30 custom Suricata rules were developed to identify suspicious network and web activity patterns.
+
+Highlighted detection use cases include:
 
 - SQL Injection attempts
 - Cross-Site Scripting (XSS)
@@ -42,8 +44,19 @@ Custom Suricata rules were created to identify suspicious web activity patterns,
 - Login Brute-Force patterns
 - NoSQL Injection
 - API Reconnaissance
+- Suspicious scanning activity
+- Log4Shell-related patterns
 
-Additional monitoring included suspicious scanning activity, service connection attempts, and Log4Shell-related patterns.
+These rules generate alerts for investigation and may require further analysis to distinguish suspicious activity from legitimate traffic.
+
+## Suricata Configuration
+
+The `suricata/` directory contains:
+
+- `local.rules` – Custom detection rules developed for the lab.
+- `suricata.yaml.example` – A sanitized Suricata 7.0.3 configuration example based on the lab configuration.
+
+The YAML example contains placeholder values that must be adjusted to match the user's network environment before use. It is provided for reference and is not intended as a direct replacement for an existing configuration.
 
 ## Network Traffic Analysis
 
@@ -60,13 +73,13 @@ Analysis included:
 
 ```text
 SOC-Detection-Lab/
-├── captures/
 ├── evidence/
 │   ├── evebox/
 │   ├── suricata/
 │   └── wireshark/
-├── samples/
 ├── suricata/
+│   ├── local.rules
+│   └── suricata.yaml.example
 └── README.md
 ```
 
