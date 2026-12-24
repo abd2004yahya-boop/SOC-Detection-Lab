@@ -1,0 +1,4 @@
+*.pcap
+*.pcapng
+eve.json
+*-raw.json
