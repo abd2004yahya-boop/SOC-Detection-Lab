@@ -1,0 +1,120 @@
+# ============================================================
+# ADVANCED NETWORK THREAT DETECTION LAB
+# V3 - 24 ADDITIONAL DETECTION RULES
+# Suricata 7.0.3
+# Source: ANY
+# Destination: HOME_NET
+# SID Range: 1000020 - 1000043
+# ============================================================
+
+
+# ------------------------------------------------------------
+# CATEGORY 1: HTTP METHOD & WEB RECONNAISSANCE
+# ------------------------------------------------------------
+
+# Rule 17 - HTTP OPTIONS Method
+alert http any any -> $HOME_NET any (msg:"SOC WEB - HTTP OPTIONS METHOD DETECTED"; flow:established,to_server; http.method; content:"OPTIONS"; classtype:attempted-recon; priority:2; sid:1000020; rev:1;)
+
+# Rule 18 - HTTP CONNECT Method
+alert http any any -> $HOME_NET any (msg:"SOC WEB - HTTP CONNECT METHOD DETECTED"; flow:established,to_server; http.method; content:"CONNECT"; classtype:policy-violation; priority:2; sid:1000021; rev:1;)
+
+# Rule 19 - HTTP PATCH Method
+alert http any any -> $HOME_NET any (msg:"SOC WEB - HTTP PATCH METHOD DETECTED"; flow:established,to_server; http.method; content:"PATCH"; classtype:policy-violation; priority:2; sid:1000022; rev:1;)
+
+# Rule 20 - HTTP PROPFIND Method
+alert http any any -> $HOME_NET any (msg:"SOC WEB - WEBDAV PROPFIND METHOD DETECTED"; flow:established,to_server; http.method; content:"PROPFIND"; classtype:attempted-recon; priority:2; sid:1000023; rev:1;)
+
+
+# ------------------------------------------------------------
+# CATEGORY 2: SENSITIVE FILE & DIRECTORY DISCOVERY
+# ------------------------------------------------------------
+
+# Rule 21 - Git Configuration Exposure
+alert http any any -> $HOME_NET any (msg:"SOC WEB - GIT CONFIG FILE ACCESS ATTEMPT"; flow:established,to_server; http.uri; content:"/.git/config"; nocase; classtype:web-application-attack; priority:1; sid:1000024; rev:1;)
+
+# Rule 22 - Environment File Discovery
+alert http any any -> $HOME_NET any (msg:"SOC WEB - ENVIRONMENT FILE ACCESS ATTEMPT"; flow:established,to_server; http.uri; content:"/.env"; nocase; classtype:web-application-attack; priority:1; sid:1000025; rev:1;)
+
+# Rule 23 - Backup File Discovery
+alert http any any -> $HOME_NET any (msg:"SOC WEB - BACKUP FILE DISCOVERY"; flow:established,to_server; http.uri; pcre:"/\.(bak|old|backup)(\?|$)/i"; classtype:attempted-recon; priority:2; sid:1000026; rev:1;)
+
+# Rule 24 - PHP Information Disclosure
+alert http any any -> $HOME_NET any (msg:"SOC WEB - PHPINFO ACCESS ATTEMPT"; flow:established,to_server; http.uri; content:"phpinfo.php"; nocase; classtype:attempted-recon; priority:2; sid:1000027; rev:1;)
+
+# Rule 25 - Nginx Server Status Discovery
+alert http any any -> $HOME_NET any (msg:"SOC WEB - SERVER STATUS PAGE DISCOVERY"; flow:established,to_server; http.uri; content:"/server-status"; nocase; classtype:attempted-recon; priority:2; sid:1000028; rev:1;)
+
+# Rule 26 - Spring Boot Environment Discovery
+alert http any any -> $HOME_NET any (msg:"SOC WEB - SPRING BOOT ENVIRONMENT ACCESS"; flow:established,to_server; http.uri; content:"/actuator/env"; nocase; classtype:web-application-attack; priority:1; sid:1000029; rev:1;)
+
+# Rule 27 - WordPress Login Discovery
+alert http any any -> $HOME_NET any (msg:"SOC WEB - WORDPRESS LOGIN PAGE DISCOVERY"; flow:established,to_server; http.uri; content:"/wp-login.php"; nocase; classtype:attempted-recon; priority:2; sid:1000030; rev:1;)
+
+# Rule 28 - WordPress XML-RPC Discovery
+alert http any any -> $HOME_NET any (msg:"SOC WEB - WORDPRESS XMLRPC ACCESS"; flow:established,to_server; http.uri; content:"/xmlrpc.php"; nocase; classtype:attempted-recon; priority:2; sid:1000031; rev:1;)
+
+# Rule 29 - PHPUnit Vulnerable Endpoint Discovery
+alert http any any -> $HOME_NET any (msg:"SOC WEB - PHPUNIT ENDPOINT ACCESS ATTEMPT"; flow:established,to_server; http.uri; content:"/vendor/phpunit"; nocase; classtype:web-application-attack; priority:2; sid:1000032; rev:1;)
+
+
+# ------------------------------------------------------------
+# CATEGORY 3: COMMAND INJECTION & EXPLOIT INDICATORS
+# ------------------------------------------------------------
+
+# Rule 30 - Suspicious Command Parameter
+alert http any any -> $HOME_NET any (msg:"SOC WEB - SUSPICIOUS COMMAND PARAMETER"; flow:established,to_server; http.uri; content:"cmd="; nocase; classtype:web-application-attack; priority:2; sid:1000033; rev:1;)
+
+# Rule 31 - Possible Command Injection
+alert http any any -> $HOME_NET any (msg:"SOC WEB - POSSIBLE COMMAND INJECTION WHOAMI"; flow:established,to_server; http.uri.raw; content:"whoami"; nocase; classtype:web-application-attack; priority:1; sid:1000034; rev:2;)
+# Rule 32 - Log4Shell JNDI LDAP Pattern
+alert http any any -> $HOME_NET any (msg:"SOC WEB - POSSIBLE LOG4SHELL JNDI LDAP PATTERN"; flow:established,to_server; http.uri; content:"${jndi:ldap"; nocase; classtype:web-application-attack; priority:1; sid:1000035; rev:1;)
+
+# Rule 33 - Double Encoded Path Traversal
+alert http any any -> $HOME_NET any (msg:"SOC WEB - DOUBLE ENCODED PATH TRAVERSAL"; flow:established,to_server; http.uri.raw; content:"%252e%252e%252f"; nocase; classtype:web-application-attack; priority:1; sid:1000036; rev:1;)
+
+
+# ------------------------------------------------------------
+# CATEGORY 4: WEB SCANNER DETECTION
+# ------------------------------------------------------------
+
+# Rule 34 - SQLMap Scanner
+alert http any any -> $HOME_NET any (msg:"SOC WEB - SQLMAP SCANNER USER AGENT"; flow:established,to_server; http.user_agent; content:"sqlmap"; nocase; classtype:attempted-recon; priority:2; sid:1000037; rev:1;)
+
+# Rule 35 - Nikto Scanner
+alert http any any -> $HOME_NET any (msg:"SOC WEB - NIKTO SCANNER USER AGENT"; flow:established,to_server; http.user_agent; content:"Nikto"; nocase; classtype:attempted-recon; priority:2; sid:1000038; rev:1;)
+
+# Rule 36 - Masscan Scanner
+alert http any any -> $HOME_NET any (msg:"SOC WEB - MASSCAN USER AGENT DETECTED"; flow:established,to_server; http.user_agent; content:"masscan"; nocase; classtype:attempted-recon; priority:2; sid:1000039; rev:1;)
+
+# Rule 37 - macOS DS_Store File Discovery
+alert http any any -> $HOME_NET any (msg:"SOC WEB - DS_STORE FILE DISCOVERY"; flow:established,to_server; http.uri; content:".DS_Store"; nocase; classtype:attempted-recon; priority:2; sid:1000040; rev:1;)
+
+
+# ------------------------------------------------------------
+# CATEGORY 5: DNS & NETWORK SERVICE MONITORING
+# ------------------------------------------------------------
+
+# Rule 38 - Onion Domain DNS Query
+alert dns any any -> $HOME_NET 53 (msg:"SOC DNS - ONION DOMAIN QUERY DETECTED"; dns.query; content:".onion"; nocase; classtype:bad-unknown; priority:2; sid:1000041; rev:1;)
+
+# Rule 39 - Telnet Connection Attempt
+alert tcp any any -> $HOME_NET 23 (msg:"SOC NETWORK - TELNET CONNECTION ATTEMPT"; flow:to_server; flags:S; classtype:attempted-recon; priority:2; sid:1000042; rev:2;)
+# Rule 40 - RDP Connection Attempt
+alert tcp any any -> $HOME_NET 3389 (msg:"SOC NETWORK - RDP CONNECTION ATTEMPT"; flow:to_server; flags:S; threshold:type threshold, track by_src, count 5, seconds 30; classtype:attempted-recon; priority:2; sid:1000043; rev:2;)
+
+# ============================================================
+# END OF V3 ADDITIONAL RULES
+
+# ============================================================
+# Rule 41 - Juice Shop SQL Injection Detection
+alert http any any -> $HOME_NET 3000 (msg:"SOC JUICESHOP - POSSIBLE SQL INJECTION"; flow:established,to_server; http.uri.raw; content:"%27"; nocase; content:"OR"; distance:0; within:10; classtype:web-application-attack; priority:1; sid:1000044; rev:2;)
+# Rule 42 - Juice Shop XSS Detection
+alert http any any -> $HOME_NET 3000 (msg:"SOC JUICESHOP - POSSIBLE XSS ATTEMPT"; flow:established,to_server; http.uri.raw; content:"%3Cscript%3E"; nocase; classtype:web-application-attack; priority:1; sid:1000045; rev:1;)
+# Rule 43 - Juice Shop Directory Traversal Detection
+alert http any any -> $HOME_NET 3000 (msg:"SOC JUICESHOP - POSSIBLE DIRECTORY TRAVERSAL"; flow:established,to_server; http.uri.raw; content:"etc/passwd"; nocase; classtype:web-application-attack; priority:1; sid:1000046; rev:3;)
+# Rule 44 - Juice Shop Authentication Brute Force Detection
+alert http any any -> $HOME_NET 3000 (msg:"SOC JUICESHOP - POSSIBLE LOGIN BRUTE FORCE"; flow:established,to_server; http.method; content:"POST"; http.uri; content:"/rest/user/login"; threshold:type threshold, track by_src, count 5, seconds 60; classtype:attempted-user; priority:1; sid:1000047; rev:1;)
+# Rule 45 - NoSQL Injection Pattern Detection
+alert http any any -> $HOME_NET 3000 (msg:"SOC JUICESHOP - POSSIBLE NOSQL INJECTION"; flow:established,to_server; http.uri.raw; content:"%24ne"; nocase; classtype:web-application-attack; priority:1; sid:1000048; rev:1;)
+# Rule 46 - API Reconnaissance Detection
+alert http any any -> $HOME_NET 3000 (msg:"SOC JUICESHOP - POSSIBLE API RECONNAISSANCE"; flow:established,to_server; http.method; content:"GET"; http.uri; content:"/api/"; threshold:type threshold, track by_src, count 5, seconds 60; classtype:web-application-attack; priority:2; sid:1000049; rev:1;)

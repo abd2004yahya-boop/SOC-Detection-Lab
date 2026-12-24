@@ -1,0 +1,60 @@
+# Sanitized Suricata configuration example
+# Reference template for the SOC-Detection-Lab repository.
+# This is a minimal example, NOT a drop-in replacement for the full
+# Suricata configuration. Replace placeholders and merge settings as needed.
+
+suricata-version: "7.0"
+
+vars:
+  address-groups:
+    # Replace with the private subnet used in your own lab.
+    HOME_NET: "[192.0.2.0/24]"
+    EXTERNAL_NET: "!$HOME_NET"
+  port-groups:
+    HTTP_PORTS: "80,3000"
+
+default-log-dir: /var/log/suricata/
+
+stats:
+  enabled: yes
+  interval: 8
+
+outputs:
+  - fast:
+      enabled: yes
+      filename: fast.log
+      append: yes
+  - eve-log:
+      enabled: yes
+      filetype: regular
+      filename: eve.json
+      community-id: false
+      types:
+        - alert:
+            tagged-packets: yes
+        - http:
+            extended: yes
+        - dns:
+        - tls:
+            extended: yes
+        - flow:
+        - stats:
+            totals: yes
+            threads: no
+            deltas: no
+
+# IDS capture example. Replace the placeholder with your monitored interface.
+af-packet:
+  - interface: YOUR_MONITOR_INTERFACE
+    cluster-id: 99
+    cluster-type: cluster_flow
+    defrag: yes
+
+# Rule loading example. Confirm these files exist on your host.
+default-rule-path: /var/lib/suricata/rules
+rule-files:
+  - suricata.rules
+  - /etc/suricata/rules/local.rules
+
+# This is a sanitized reference example, not a complete production config.
+# Review and adapt it before using it with a live Suricata deployment.
